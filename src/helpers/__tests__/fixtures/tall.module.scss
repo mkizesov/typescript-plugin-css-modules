@@ -1,0 +1,20 @@
+// A "tall" stylesheet: the source has more lines than the compiled CSS,
+// because nesting collapses and blank lines/comments are dropped on compile.
+// Classes declared on a source line beyond the compiled CSS line count used
+// to land on an undefined `dtsLines` slot and emit a literal `undefined`.
+
+.top {
+  .nested-a {
+    color: red;
+  }
+
+  .nested-b {
+    color: green;
+  }
+}
+
+// The class below sits on a source line that is greater than the number of
+// lines in the compiled CSS output, which is what triggers the regression.
+.bottom {
+  color: blue;
+}

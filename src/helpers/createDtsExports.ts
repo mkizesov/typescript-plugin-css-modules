@@ -107,9 +107,15 @@ export const createDtsExports = ({
         column: matchedColumn ? matchedColumn : 0,
       });
 
-      dtsLines[lineNumber ? lineNumber - 1 : 0] += defaultWithGoToDefinition
-        ? classnameToIndentedProperty(classname)
-        : classnameToNamedExport(classname);
+      // dtsLines is sized to the compiled CSS, but lineNumber indexes the
+      // original source, which can be longer, so we guard the empty slot
+      // to not concatenate onto `undefined`
+      const index = lineNumber ? lineNumber - 1 : 0;
+      dtsLines[index] =
+        (dtsLines[index] ?? '') +
+        (defaultWithGoToDefinition
+          ? classnameToIndentedProperty(classname)
+          : classnameToNamedExport(classname));
     });
 
     dts = dtsLines.join('\n');

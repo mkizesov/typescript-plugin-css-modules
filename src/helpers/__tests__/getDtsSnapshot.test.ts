@@ -306,6 +306,35 @@ describe('helpers / cssSnapshots', () => {
     });
   });
 
+  describe('with goToDefinition and a source taller than the compiled CSS', () => {
+    // Regression: a class past the compiled-CSS line count used to emit a
+    // literal `undefined` into the dts and get dropped from the type.
+    const fileName = join(__dirname, 'fixtures', 'tall.module.scss');
+    const css = readFileSync(fileName, 'utf8');
+    const options: Options = {
+      classnameTransform: 'camelCaseOnly',
+      goToDefinition: 'default',
+    };
+
+    const cssExports = getCssExports({
+      css,
+      fileName,
+      logger,
+      options,
+      processor,
+      compilerOptions,
+      directory: __dirname,
+    });
+
+    it('should not emit a literal "undefined" and should keep trailing classes', () => {
+      const dts = createDtsExports({ cssExports, fileName, logger, options });
+
+      expect(dts).not.toMatch(/undefined/);
+      expect(dts).toContain("'top': string;");
+      expect(dts).toContain("'bottom': string;");
+    });
+  });
+
   describe('with noUncheckedIndexedAccess enabled', () => {
     const fileName = join(__dirname, 'fixtures', 'test.module.scss');
     const css = readFileSync(fileName, 'utf8');
